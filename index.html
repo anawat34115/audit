@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบประเมินสมรรถนะพนักงาน | Yili-Cremo</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #C8102E;
+    --primary-dark: #9B0B21;
+    --primary-light: #F5E6E9;
+    --secondary: #1A1A2E;
+    --accent: #F4A300;
+    --bg: #F8F5F0;
+    --white: #FFFFFF;
+    --gray-100: #F5F5F5;
+    --gray-200: #E8E8E8;
+    --gray-400: #AAAAAA;
+    --gray-600: #666666;
+    --gray-800: #333333;
+    --success: #2E7D32;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 32px rgba(200,16,46,0.15);
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--white);
+    border-bottom: 3px solid var(--primary);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-badge {
+    background: var(--primary);
+    color: white;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -1px;
+  }
+
+  .logo-text {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--secondary);
+    line-height: 1.2;
+  }
+  .logo-text span { color: var(--primary); font-size: 12px; font-weight: 400; display: block; }
+
+  .header-right {
+    font-size: 13px;
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-container {
+    background: var(--white);
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+  }
+
+  .step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-200);
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--gray-400);
+    transition: all 0.3s ease;
+  }
+
+  .step-circle.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 0 0 4px var(--primary-light);
+  }
+
+  .step-circle.done {
+    border-color: var(--success);
+    background: var(--success);
+    color: white;
+  }
+
+  .step-label {
+    font-size: 11px;
+    margin-top: 6px;
+    color: var(--gray-400);
+    font-weight: 500;
+    text-align: center;
+  }
+  .step-label.active { color: var(--primary); }
+  .step-label.done { color: var(--success); }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--gray-200);
+    margin-bottom: 22px;
+    transition: background 0.3s;
+  }
+  .step-line.done { background: var(--success); }
+
+  /* MAIN CONTAINER */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* PAGE (hidden/visible) */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.35s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--secondary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .card-subtitle {
+    font-size: 14px;
+    color: var(--gray-600);
+    margin-bottom: 24px;
+    padding-left: 46px;
+  }
+
+  /* PAGE 1 - FORM FIELDS */
+  .page-heading {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--secondary);
+    margin-bottom: 4px;
+  }
+
+  .page-sub {
+    font-size: 14px;
+    color: var(--gray-600);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .form-row { display: flex; gap: 16px; margin-bottom: 20px; }
+  .form-group { flex: 1; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-group label .req { color: var(--primary); }
+
+  .form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 15px;
+    color: var(--gray-800);
+    background: var(--white);
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+  }
+
+  .form-control::placeholder { color: var(--gray-400); }
+
+  select.form-control { cursor: pointer; }
+
+  /* EVAL TYPE BADGES */
+  .eval-type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .eval-card {
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+  }
+
+  .eval-card:hover { border-color: var(--primary); background: var(--primary-light); }
+  .eval-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(200,16,46,0.1);
+  }
+
+  .eval-card input[type="radio"] { position: absolute; opacity: 0; }
+
+  .eval-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--white);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .eval-info h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--secondary);
+    margin-bottom: 2px;
+  }
+  .eval-info p { font-size: 12px; color: var(--gray-600); line-height: 1.4; }
+
+  /* PAGE 2 - COMPETENCY SCORING */
+  .comp-section {
+    margin-bottom: 28px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--gray-200);
+  }
+
+  .section-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .section-badge.mgr { background: #1565C0; }
+  .section-badge.func { background: #5B4037; }
+
+  .section-title-text {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--secondary);
+  }
+
+  /* COMPETENCY ITEM */
+  .comp-item {
+    background: var(--gray-100);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .comp-item:hover { border-color: var(--gray-200); background: var(--white); }
+
+  .comp-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+
+  .comp-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--secondary);
+  }
+
+  .comp-name span {
+    display: block;
+    font-size: 12px;
+    color: var(--gray-600);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .target-badge {
+    background: var(--accent);
+    color: var(--secondary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* SCORE RADIO BUTTONS */
+  .score-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .score-btn {
+    position: relative;
+  }
+
+  .score-btn input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .score-btn label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 52px;
+    padding: 8px 4px;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--white);
+  }
+
+  .score-btn label .num {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--gray-400);
+    transition: color 0.2s;
+  }
+
+  .score-btn label .desc {
+    font-size: 9px;
+    color: var(--gray-400);
+    text-align: center;
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+
+  .score-btn input:checked + label {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+
+  .score-btn input:checked + label .num { color: white; }
+  .score-btn input:checked + label .desc { color: rgba(255,255,255,0.8); }
+
+  .score-btn label:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+
+  /* SCORE DESC LEVELS */
+  .score-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--gray-400);
+  }
+
+  /* COMMENT BOX */
+  .comment-field {
+    margin-top: 14px;
+  }
+
+  .comment-field label {
+    font-size: 12px;
+    color: var(--gray-600);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 70px;
+    font-size: 14px;
+  }
+
+  /* PAGE 3 - SUMMARY */
+  .summary-header {
+    text-align: center;
+    padding: 32px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius);
+    color: white;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .summary-header::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 150px;
+    height: 150px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+  }
+
+  .summary-header .emp-name {
+    font-family: 'Prompt', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .summary-header .emp-info {
+    font-size: 14px;
+    opacity: 0.85;
+    margin-bottom: 20px;
+  }
+
+  .summary-scores {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .score-chip {
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+
+  .score-chip .val {
+    font-family: 'Prompt', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .score-chip .lbl {
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  /* SUMMARY TABLE */
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .summary-table th {
+    background: var(--secondary);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .summary-table th:last-child { text-align: center; }
+
+  .summary-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--gray-200);
+    vertical-align: middle;
+  }
+
+  .summary-table tr:hover td { background: var(--gray-100); }
+
+  .summary-table td:last-child { text-align: center; }
+
+  .score-pill {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .gap-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .gap-neg { background: #FFEBEE; color: #C62828; }
+  .gap-pos { background: #E8F5E9; color: #2E7D32; }
+
+  .section-row td {
+    background: var(--gray-100);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid var(--gray-200);
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 13px 32px;
+    border-radius: 10px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(200,16,46,0.3);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 6px 20px rgba(200,16,46,0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: var(--white);
+    color: var(--gray-600);
+    border: 1.5px solid var(--gray-200);
+  }
+
+  .btn-secondary:hover { background: var(--gray-100); color: var(--gray-800); }
+
+  .btn-success {
+    background: var(--success);
+    color: white;
+    box-shadow: 0 4px 12px rgba(46,125,50,0.3);
+  }
+  .btn-success:hover { background: #1B5E20; transform: translateY(-1px); }
+
+  /* SUCCESS PAGE */
+  .success-page {
+    text-align: center;
+    padding: 60px 40px;
+  }
+
+  .success-icon {
+    font-size: 72px;
+    margin-bottom: 20px;
+    animation: bounce 0.6s ease;
+  }
+
+  @keyframes bounce {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .success-title {
+    font-family: 'Prompt', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 8px;
+  }
+
+  .success-sub {
+    font-size: 16px;
+    color: var(--gray-600);
+    line-height: 1.6;
+    max-width: 500px;
+    margin: 0 auto 32px;
+  }
+
+  /* ALERT */
+  .alert {
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .alert-warning {
+    background: #FFF8E1;
+    border-left: 4px solid var(--accent);
+    color: #5D4037;
+  }
+
+  /* SCORE DISPLAY in summary */
+  .big-score {
+    font-family: 'Prompt', sans-serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .form-row { flex-direction: column; }
+    .card { padding: 20px; }
+    .eval-type-grid { grid-template-columns: 1fr; }
+    .score-btn label { width: 44px; }
+    .btn-row { flex-direction: column-reverse; }
+    .btn { width: 100%; justify-content: center; }
+    .summary-scores { gap: 12px; }
+  }
+
+  /* SHEET DATA area (hidden) */
+  #sheetData { display: none; }
+
+  .info-bar {
+    background: var(--secondary);
+    color: white;
+    padding: 8px 24px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .info-bar span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- TOP INFO BAR -->
+<div class="info-bar">
+  📋 ระบบประเมินสมรรถนะพนักงาน &nbsp;|&nbsp; <span>Yili-Cremo HR Department</span> &nbsp;|&nbsp; กรอกข้อมูลให้ครบถ้วนก่อนกด "ถัดไป"
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-area">
+    <div class="logo-badge">HR</div>
+    <div class="logo-text">
+      ระบบประเมินสมรรถนะ
+      <span>Competency Assessment System</span>
+    </div>
+  </div>
+  <div class="header-right">
+    📅 <span id="dateDisplay"></span>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-container">
+  <div class="progress-steps">
+    <div class="step-item" id="step1">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-label active" id="sl1">ข้อมูลผู้ถูกประเมิน</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-item" id="step2">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-label" id="sl2">ประเมินสมรรถนะ</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-item" id="step3">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-label" id="sl3">สรุปผลการประเมิน</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ========== PAGE 1 ========== -->
+  <div class="page active" id="page1">
+    <div class="page-heading">ข้อมูลพนักงานและผู้ประเมิน</div>
+    <p class="page-sub">กรอกข้อมูลให้ครบถ้วน เพื่อบันทึกผลการประเมินได้ถูกต้อง ช่องที่มี <span style="color:var(--primary)">*</span> จำเป็นต้องกรอก</p>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon">👤</div>
+        ข้อมูลพนักงานที่ถูกประเมิน
+      </div>
+      <div class="card-subtitle">กรอกข้อมูลของพนักงานที่ต้องการประเมิน</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>รหัสพนักงาน <span class="req">*</span></label>
+          <input type="text" id="empId" class="form-control" placeholder="เช่น EMP-0001">
+        </div>
+        <div class="form-group">
+          <label>ชื่อ-นามสกุล <span class="req">*</span></label>
+          <input type="text" id="empName" class="form-control" placeholder="ชื่อเต็มภาษาไทย">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>ตำแหน่งงาน <span class="req">*</span></label>
+          <input type="text" id="empPosition" class="form-control" placeholder="เช่น HRD Supervisor">
+        </div>
+        <div class="form-group">
+          <label>แผนก <span class="req">*</span></label>
+          <select id="empDept" class="form-control">
+            <option value="">-- เลือกแผนก --</option>
+            <option>Human Resources</option>
+            <option>Operations</option>
+            <option>Finance & Accounting</option>
+            <option>Marketing</option>
+            <option>Sales</option>
+            <option>Logistics</option>
+            <option>Quality Control</option>
+            <option>IT</option>
+            <option>Management</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="icon">📝</div>
+        ข้อมูลผู้ประเมิน
+      </div>
+      <div class="card-subtitle">กรอกข้อมูลของผู้ที่ทำการประเมิน</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>ชื่อผู้ประเมิน <span class="req">*</span></label>
+          <input type="text" id="evalName" class="form-control" placeholder="ชื่อผู้ประเมิน">
+        </div>
+        <div class="form-group">
+          <label>ตำแหน่งผู้ประเมิน <span class="req">*</span></label>
+          <input type="text" id="evalPosition" class="form-control" placeholder="เช่น HR Manager">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:20px;">
+        <label>ความสัมพันธ์กับพนักงาน <span class="req">*</span></label>
+        <div class="eval-type-grid">
+          <label class="eval-card" id="et1">
+            <input type="radio" name="evalType" value="Superior" onchange="selectEvalType(this)">
+            <div class="eval-icon">👔</div>
+            <div class="eval-info">
+              <h4>ผู้บังคับบัญชา (Superior)</h4>
+              <p>หัวหน้างาน / ผู้จัดการ ประเมินพนักงานในสังกัด</p>
+            </div>
+          </label>
+          <label class="eval-card" id="et2">
+            <input type="radio" name="evalType" value="Staff" onchange="selectEvalType(this)">
+            <div class="eval-icon">👥</div>
+            <div class="eval-info">
+              <h4>เพื่อนร่วมงาน (Peer)</h4>
+              <p>เพื่อนร่วมงาน / ทีมเดียวกัน ประเมินซึ่งกันและกัน</p>
+            </div>
+          </label>
+          <label class="eval-card" id="et3">
+            <input type="radio" name="evalType" value="Self" onchange="selectEvalType(this)">
+            <div class="eval-icon">🪞</div>
+            <div class="eval-info">
+              <h4>การประเมินตนเอง (Self)</h4>
+              <p>พนักงานประเมินความสามารถของตนเอง</p>
+            </div>
+          </label>
+          <label class="eval-card" id="et4">
+            <input type="radio" name="evalType" value="Subordinate" onchange="selectEvalType(this)">
+            <div class="eval-icon">⬆️</div>
+            <div class="eval-info">
+              <h4>ผู้ใต้บังคับบัญชา (Subordinate)</h4>
+              <p>พนักงานประเมินหัวหน้างานของตนเอง</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>รอบการประเมิน <span class="req">*</span></label>
+          <select id="evalPeriod" class="form-control">
+            <option value="">-- เลือกรอบ --</option>
+            <option>ครั้งที่ 1/2568 (มกราคม - มิถุนายน 2568)</option>
+            <option>ครั้งที่ 2/2568 (กรกฎาคม - ธันวาคม 2568)</option>
+            <option>ครั้งที่ 1/2569 (มกราคม - มิถุนายน 2569)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goToPage2()">
+        ถัดไป — ประเมินสมรรถนะ →
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 2 ========== -->
+  <div class="page" id="page2">
+
+    <div id="evalInfoBanner" style="background:var(--secondary);color:white;border-radius:var(--radius);padding:16px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-family:'Prompt',sans-serif;font-size:17px;font-weight:700;" id="banner_name">—</div>
+        <div style="font-size:13px;opacity:0.75;" id="banner_info">—</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;opacity:0.6;">ผู้ประเมิน</div>
+        <div style="font-size:14px;font-weight:600;" id="banner_eval">—</div>
+      </div>
+    </div>
+
+    <div class="alert alert-warning">
+      ⚡ <div><strong>คำแนะนำ:</strong> ให้คะแนนแต่ละสมรรถนะตามพฤติกรรมที่สังเกตเห็นจริง โดย 1 = ต้องปรับปรุง, 3 = ได้มาตรฐาน, 5 = ดีเยี่ยม</div>
+    </div>
+
+    <!-- CORE COMPETENCY -->
+    <div class="card">
+      <div class="section-header">
+        <span class="section-badge">Core Competency</span>
+        <span class="section-title-text">สมรรถนะหลัก</span>
+      </div>
+
+      <div class="comp-section">
+        <!-- 1. Excellence -->
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              1. ดีเยี่ยม (Excellence)
+              <span>ความมุ่งมั่นในการทำงานให้มีคุณภาพสูงสุดอย่างสม่ำเสมอ และสร้างมาตรฐานงานที่เหนือความคาดหวัง</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 4</div>
+          </div>
+          <div class="score-row" id="score_C001">
+            <!-- generated by JS -->
+          </div>
+          <div class="score-labels">
+            <span>1 = ต้องปรับปรุง</span>
+            <span>3 = ได้มาตรฐาน</span>
+            <span>5 = ดีเยี่ยม</span>
+          </div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_C001" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น หรือตัวอย่างเหตุการณ์ที่เกิดขึ้นจริง..."></textarea>
+          </div>
+        </div>
+
+        <!-- 2. Accountability -->
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              2. ความรับผิดชอบ (Accountability)
+              <span>ความรับผิดชอบต่องาน ผลลัพธ์ และการตัดสินใจ พร้อมรับมือกับผลที่ตามมาอย่างมีวุฒิภาวะ</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 3</div>
+          </div>
+          <div class="score-row" id="score_C002"></div>
+          <div class="score-labels">
+            <span>1 = ต้องปรับปรุง</span>
+            <span>3 = ได้มาตรฐาน</span>
+            <span>5 = ดีเยี่ยม</span>
+          </div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_C002" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+
+        <!-- 3. Innovation -->
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              3. นวัตกรรม (Innovation)
+              <span>ความคิดสร้างสรรค์ในการหาแนวทางใหม่ เพื่อพัฒนากระบวนการและสร้างคุณค่าให้กับองค์กร</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 4</div>
+          </div>
+          <div class="score-row" id="score_C003"></div>
+          <div class="score-labels">
+            <span>1 = ต้องปรับปรุง</span>
+            <span>3 = ได้มาตรฐาน</span>
+            <span>5 = ดีเยี่ยม</span>
+          </div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_C003" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+
+        <!-- 4. Win Win -->
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              4. ร่วมมือชนะด้วยกัน (Win Win)
+              <span>การทำงานร่วมกันและสร้างผลลัพธ์ที่ดีให้ทั้งองค์กร ทีมงาน และผู้มีส่วนได้ส่วนเสีย</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 3</div>
+          </div>
+          <div class="score-row" id="score_C004"></div>
+          <div class="score-labels">
+            <span>1 = ต้องปรับปรุง</span>
+            <span>3 = ได้มาตรฐาน</span>
+            <span>5 = ดีเยี่ยม</span>
+          </div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_C004" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+
+        <!-- 5. Respect -->
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              5. เคารพซึ่งกันและกัน (Respect)
+              <span>การให้เกียรติ เคารพความแตกต่าง และสร้างบรรยากาศการทำงานที่ดีในทีม</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 4</div>
+          </div>
+          <div class="score-row" id="score_C005"></div>
+          <div class="score-labels">
+            <span>1 = ต้องปรับปรุง</span>
+            <span>3 = ได้มาตรฐาน</span>
+            <span>5 = ดีเยี่ยม</span>
+          </div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_C005" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGERIAL COMPETENCY -->
+    <div class="card">
+      <div class="section-header">
+        <span class="section-badge mgr">Managerial Competency</span>
+        <span class="section-title-text">สมรรถนะด้านการบริหาร</span>
+      </div>
+
+      <div class="comp-section">
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              M1. ภาวะผู้นำ (Leadership)
+              <span>ความสามารถในการนำ จูงใจ และพัฒนาทีมงานให้บรรลุเป้าหมายขององค์กร</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 3</div>
+          </div>
+          <div class="score-row" id="score_M001"></div>
+          <div class="score-labels"><span>1 = ต้องปรับปรุง</span><span>3 = ได้มาตรฐาน</span><span>5 = ดีเยี่ยม</span></div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_M001" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              M2. การวางแผนและบริหารงาน (Planning & Execution)
+              <span>ความสามารถในการวางแผน จัดสรรทรัพยากร และบริหารงานให้ได้ผลลัพธ์ตามเป้าหมาย</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 3</div>
+          </div>
+          <div class="score-row" id="score_M002"></div>
+          <div class="score-labels"><span>1 = ต้องปรับปรุง</span><span>3 = ได้มาตรฐาน</span><span>5 = ดีเยี่ยม</span></div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_M002" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              M3. การพัฒนาบุคลากร (People Development)
+              <span>ความสามารถในการพัฒนาศักยภาพผู้ใต้บังคับบัญชาและทีมงาน</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 3</div>
+          </div>
+          <div class="score-row" id="score_M003"></div>
+          <div class="score-labels"><span>1 = ต้องปรับปรุง</span><span>3 = ได้มาตรฐาน</span><span>5 = ดีเยี่ยม</span></div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_M003" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FUNCTIONAL COMPETENCY -->
+    <div class="card">
+      <div class="section-header">
+        <span class="section-badge func">Functional Competency</span>
+        <span class="section-title-text">สมรรถนะด้านหน้าที่งาน</span>
+      </div>
+
+      <div class="comp-section">
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              F1. ความรู้และทักษะในงาน (Technical Knowledge)
+              <span>ความรู้ ทักษะ และความเชี่ยวชาญในงานที่รับผิดชอบ</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 3</div>
+          </div>
+          <div class="score-row" id="score_F001"></div>
+          <div class="score-labels"><span>1 = ต้องปรับปรุง</span><span>3 = ได้มาตรฐาน</span><span>5 = ดีเยี่ยม</span></div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_F001" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+
+        <div class="comp-item">
+          <div class="comp-item-header">
+            <div class="comp-name">
+              F2. การสื่อสารและประสานงาน (Communication)
+              <span>ทักษะการสื่อสาร การฟัง การนำเสนอ และการประสานงานกับผู้เกี่ยวข้อง</span>
+            </div>
+            <div class="target-badge">เป้าหมาย: 3</div>
+          </div>
+          <div class="score-row" id="score_F002"></div>
+          <div class="score-labels"><span>1 = ต้องปรับปรุง</span><span>3 = ได้มาตรฐาน</span><span>5 = ดีเยี่ยม</span></div>
+          <div class="comment-field">
+            <label>💬 ความคิดเห็น / ตัวอย่างพฤติกรรม</label>
+            <textarea class="form-control" id="comment_F002" placeholder="อธิบายพฤติกรรมที่สังเกตเห็น..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToPage(1)">← ย้อนกลับ</button>
+      <button class="btn btn-primary" onclick="goToPage3()">ดูสรุปผล →</button>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 3 ========== -->
+  <div class="page" id="page3">
+
+    <div class="summary-header">
+      <div class="emp-name" id="sum_name">—</div>
+      <div class="emp-info" id="sum_info">—</div>
+      <div class="summary-scores" id="sum_chips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">
+        <div class="icon">📊</div>
+        สรุปคะแนนสมรรถนะ
+      </div>
+
+      <table class="summary-table" id="summaryTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>สมรรถนะ</th>
+            <th style="text-align:center">เป้าหมาย</th>
+            <th style="text-align:center">คะแนน</th>
+            <th style="text-align:center">ส่วนต่าง</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px;">
+        <div class="icon">✍️</div>
+        ความคิดเห็นเพิ่มเติม
+      </div>
+      <div class="form-group">
+        <label>จุดแข็งที่โดดเด่น</label>
+        <textarea class="form-control" id="overallStrength" placeholder="สรุปจุดแข็งของพนักงาน..." style="min-height:80px;"></textarea>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label>สิ่งที่ควรพัฒนา</label>
+        <textarea class="form-control" id="overallImprove" placeholder="สรุปจุดที่ควรพัฒนาเพิ่มเติม..." style="min-height:80px;"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToPage(2)">← ย้อนกลับแก้ไข</button>
+      <button class="btn btn-success" onclick="submitForm()">✅ ยืนยันและส่งผลการประเมิน</button>
+    </div>
+  </div>
+
+  <!-- ========== SUCCESS ========== -->
+  <div class="page" id="pageSuccess">
+    <div class="card">
+      <div class="success-page">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">ส่งผลการประเมินสำเร็จ!</div>
+        <p class="success-sub">
+          ขอบคุณที่ทำการประเมินสมรรถนะ<br>
+          ข้อมูลการประเมินได้ถูกบันทึกเรียบร้อยแล้ว<br>
+          <span id="successRef" style="font-weight:700;color:var(--primary);"></span>
+        </p>
+        <div id="successDataBox" style="background:var(--gray-100);border-radius:var(--radius-sm);padding:16px 24px;text-align:left;margin-bottom:24px;font-size:13px;line-height:2;max-width:400px;margin-left:auto;margin-right:auto;"></div>
+        <button class="btn btn-primary" onclick="resetForm()" style="margin:0 auto;">
+          ➕ ทำการประเมินพนักงานคนถัดไป
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---- DATE ----
+const today = new Date();
+document.getElementById('dateDisplay').textContent = today.toLocaleDateString('th-TH', { year:'numeric', month:'long', day:'numeric' });
+
+// ---- SCORE LEVELS ----
+const levelLabels = ['ต้องปรับปรุง', 'กำลังพัฒนา', 'ได้มาตรฐาน', 'ก้าวหน้า', 'ดีเยี่ยม'];
+
+// ---- COMPETENCY DATA ----
+const competencies = [
+  { id:'C001', name:'ดีเยี่ยม (Excellence)', target:4, section:'core' },
+  { id:'C002', name:'ความรับผิดชอบ (Accountability)', target:3, section:'core' },
+  { id:'C003', name:'นวัตกรรม (Innovation)', target:4, section:'core' },
+  { id:'C004', name:'ร่วมมือชนะด้วยกัน (Win Win)', target:3, section:'core' },
+  { id:'C005', name:'เคารพซึ่งกันและกัน (Respect)', target:4, section:'core' },
+  { id:'M001', name:'ภาวะผู้นำ (Leadership)', target:3, section:'mgr' },
+  { id:'M002', name:'การวางแผนและบริหารงาน (Planning)', target:3, section:'mgr' },
+  { id:'M003', name:'การพัฒนาบุคลากร (People Dev.)', target:3, section:'mgr' },
+  { id:'F001', name:'ความรู้และทักษะในงาน (Technical)', target:3, section:'func' },
+  { id:'F002', name:'การสื่อสารและประสานงาน (Communication)', target:3, section:'func' },
+];
+
+// ---- BUILD SCORE BUTTONS ----
+function buildScoreButtons() {
+  competencies.forEach(c => {
+    const container = document.getElementById('score_' + c.id);
+    if (!container) return;
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      html += `
+        <div class="score-btn">
+          <input type="radio" name="score_${c.id}" id="sc_${c.id}_${i}" value="${i}" onchange="updateScoreVisual('${c.id}')">
+          <label for="sc_${c.id}_${i}">
+            <span class="num">${i}</span>
+            <span class="desc">${levelLabels[i-1]}</span>
+          </label>
+        </div>`;
+    }
+    container.innerHTML = html;
+  });
+}
+
+function updateScoreVisual(id) {
+  // nothing extra needed — CSS handles it
+}
+
+buildScoreButtons();
+
+// ---- EVAL TYPE SELECTION ----
+function selectEvalType(radio) {
+  document.querySelectorAll('.eval-card').forEach(c => c.classList.remove('selected'));
+  radio.closest('.eval-card').classList.add('selected');
+}
+
+// ---- STEP PROGRESS ----
+function setStep(step) {
+  [1,2,3].forEach(i => {
+    const sc = document.getElementById('sc'+i);
+    const sl = document.getElementById('sl'+i);
+    sc.className = 'step-circle';
+    sl.className = 'step-label';
+    if (i < step) { sc.classList.add('done'); sl.classList.add('done'); sc.textContent = '✓'; }
+    else if (i === step) { sc.classList.add('active'); sl.classList.add('active'); sc.textContent = i; }
+    else { sc.textContent = i; }
+    if (i < 3) {
+      document.getElementById('line'+i).className = 'step-line' + (i < step ? ' done' : '');
+    }
+  });
+}
+
+function goToPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  setStep(n);
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+// ---- VALIDATION ----
+function validate1() {
+  const fields = ['empId','empName','empPosition','empDept','evalName','evalPosition','evalPeriod'];
+  for (const f of fields) {
+    const el = document.getElementById(f);
+    if (!el.value.trim()) {
+      el.focus();
+      el.style.borderColor = 'var(--primary)';
+      setTimeout(() => el.style.borderColor = '', 2000);
+      alert('กรุณากรอกข้อมูลให้ครบถ้วนทุกช่อง');
+      return false;
+    }
+  }
+  const evalType = document.querySelector('input[name="evalType"]:checked');
+  if (!evalType) {
+    alert('กรุณาเลือกความสัมพันธ์กับพนักงาน');
+    return false;
+  }
+  return true;
+}
+
+function validate2() {
+  for (const c of competencies) {
+    const checked = document.querySelector(`input[name="score_${c.id}"]:checked`);
+    if (!checked) {
+      alert(`กรุณาให้คะแนน "${c.name}" ก่อนดำเนินการต่อ`);
+      document.getElementById('score_' + c.id).scrollIntoView({ behavior:'smooth', block:'center' });
+      return false;
+    }
+  }
+  return true;
+}
+
+function goToPage2() {
+  if (!validate1()) return;
+  updateBanner();
+  goToPage(2);
+}
+
+function updateBanner() {
+  const name = document.getElementById('empName').value;
+  const pos = document.getElementById('empPosition').value;
+  const dept = document.getElementById('empDept').value;
+  const evalName = document.getElementById('evalName').value;
+  const evalType = document.querySelector('input[name="evalType"]:checked');
+  document.getElementById('banner_name').textContent = name;
+  document.getElementById('banner_info').textContent = `${pos} | ${dept}`;
+  document.getElementById('banner_eval').textContent = `${evalName} (${evalType ? evalType.value : ''})`;
+}
+
+function goToPage3() {
+  if (!validate2()) return;
+  buildSummary();
+  goToPage(3);
+}
+
+// ---- BUILD SUMMARY ----
+function buildSummary() {
+  const name = document.getElementById('empName').value;
+  const pos = document.getElementById('empPosition').value;
+  const dept = document.getElementById('empDept').value;
+  const evalType = document.querySelector('input[name="evalType"]:checked');
+  const period = document.getElementById('evalPeriod').value;
+
+  document.getElementById('sum_name').textContent = name;
+  document.getElementById('sum_info').textContent = `${pos} | ${dept} | ผู้ประเมิน: ${document.getElementById('evalName').value} (${evalType ? evalType.value : ''}) | ${period}`;
+
+  // Build chips
+  let totalScore = 0, totalTarget = 0;
+  competencies.forEach(c => {
+    const v = parseInt(document.querySelector(`input[name="score_${c.id}"]:checked`).value);
+    totalScore += v;
+    totalTarget += c.target;
+  });
+  const avg = (totalScore / competencies.length).toFixed(2);
+  const totalGap = totalScore - totalTarget;
+
+  document.getElementById('sum_chips').innerHTML = `
+    <div class="score-chip">
+      <div class="val">${avg}</div>
+      <div class="lbl">คะแนนเฉลี่ย</div>
+    </div>
+    <div class="score-chip">
+      <div class="val">${totalScore}</div>
+      <div class="lbl">คะแนนรวม</div>
+    </div>
+    <div class="score-chip">
+      <div class="val">${totalGap > 0 ? '+' : ''}${totalGap}</div>
+      <div class="lbl">ส่วนต่าง</div>
+    </div>
+    <div class="score-chip">
+      <div class="val">${competencies.length}</div>
+      <div class="lbl">หัวข้อ</div>
+    </div>
+  `;
+
+  // Build table
+  const sections = [
+    { key:'core', label:'สมรรถนะหลัก (Core)' },
+    { key:'mgr', label:'สมรรถนะการบริหาร (Managerial)' },
+    { key:'func', label:'สมรรถนะหน้าที่งาน (Functional)' },
+  ];
+
+  let tbody = '';
+  let rowNum = 1;
+  sections.forEach(sec => {
+    const items = competencies.filter(c => c.section === sec.key);
+    if (items.length === 0) return;
+    tbody += `<tr class="section-row"><td colspan="5">▸ ${sec.label}</td></tr>`;
+    let secScore = 0, secTarget = 0;
+    items.forEach(c => {
+      const v = parseInt(document.querySelector(`input[name="score_${c.id}"]:checked`).value);
+      const gap = v - c.target;
+      const gapClass = gap < 0 ? 'gap-neg' : 'gap-pos';
+      const gapStr = (gap > 0 ? '+' : '') + gap;
+      tbody += `
+        <tr>
+          <td style="color:var(--gray-400);font-size:13px;">${rowNum++}</td>
+          <td>${c.name}</td>
+          <td style="text-align:center;"><span style="font-weight:600;color:var(--gray-600)">${c.target}</span></td>
+          <td style="text-align:center;"><span class="score-pill">${v}</span></td>
+          <td style="text-align:center;"><span class="gap-pill ${gapClass}">${gapStr}</span></td>
+        </tr>`;
+      secScore += v;
+      secTarget += c.target;
+    });
+    const secGap = secScore - secTarget;
+    const secGapClass = secGap < 0 ? 'gap-neg' : 'gap-pos';
+    tbody += `
+      <tr style="border-top:2px solid var(--gray-200);">
+        <td colspan="2" style="font-weight:700;font-size:13px;color:var(--secondary);">รวม ${sec.label}</td>
+        <td style="text-align:center;font-weight:700;">${secTarget}</td>
+        <td style="text-align:center;"><span class="score-pill" style="font-size:15px;">${secScore}</span></td>
+        <td style="text-align:center;"><span class="gap-pill ${secGapClass}">${secGap > 0 ? '+' : ''}${secGap}</span></td>
+      </tr>`;
+  });
+
+  document.getElementById('summaryBody').innerHTML = tbody;
+}
+
+// ---- SUBMIT ----
+function submitForm() {
+  const evalType = document.querySelector('input[name="evalType"]:checked');
+  const data = {
+    timestamp: new Date().toLocaleString('th-TH'),
+    empId: document.getElementById('empId').value,
+    empName: document.getElementById('empName').value,
+    position: document.getElementById('empPosition').value,
+    department: document.getElementById('empDept').value,
+    evaluator: document.getElementById('evalName').value,
+    evalPosition: document.getElementById('evalPosition').value,
+    evalType: evalType ? evalType.value : '',
+    period: document.getElementById('evalPeriod').value,
+    strength: document.getElementById('overallStrength').value,
+    improvement: document.getElementById('overallImprove').value,
+  };
+
+  let totalScore = 0;
+  competencies.forEach(c => {
+    const v = parseInt(document.querySelector(`input[name="score_${c.id}"]:checked`).value);
+    data['score_' + c.id] = v;
+    data['comment_' + c.id] = document.getElementById('comment_' + c.id).value;
+    totalScore += v;
+  });
+  data.totalScore = totalScore;
+  data.avgScore = (totalScore / competencies.length).toFixed(2);
+
+  // Generate reference number
+  const ref = 'EVL-' + Date.now().toString().slice(-6);
+  data.refNo = ref;
+
+  // Show success
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pageSuccess').classList.add('active');
+  document.getElementById('successRef').textContent = 'เลขที่อ้างอิง: ' + ref;
+
+  document.getElementById('successDataBox').innerHTML = `
+    <strong>พนักงาน:</strong> ${data.empName} (${data.empId})<br>
+    <strong>ตำแหน่ง:</strong> ${data.position} | ${data.department}<br>
+    <strong>ผู้ประเมิน:</strong> ${data.evaluator} (${data.evalType})<br>
+    <strong>รอบประเมิน:</strong> ${data.period}<br>
+    <strong>คะแนนเฉลี่ย:</strong> ${data.avgScore} / 5.00<br>
+    <strong>คะแนนรวม:</strong> ${data.totalScore} / ${competencies.length * 5}
+  `;
+
+  // Log data (in production, this goes to backend/Google Sheet)
+  console.log('📋 Assessment Data:', JSON.stringify(data, null, 2));
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---- RESET ----
+function resetForm() {
+  document.querySelectorAll('input[type="text"], select, textarea').forEach(el => el.value = '');
+  document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+  document.querySelectorAll('.eval-card').forEach(c => c.classList.remove('selected'));
+  goToPage(1);
+}
+</script>
+</body>
+</html>
